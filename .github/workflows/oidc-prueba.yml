@@ -1,3 +1,4 @@
+
 name: Prueba OIDC
 
 on:
@@ -11,5 +12,42 @@ jobs:
       id-token: write
 
     steps:
-      - name: Comprobar identidad OIDC
-        uses: github/actions-oidc-debugger@v1
+      - name: Solicitar token OIDC y mostrar sus claims
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Solicitando token OIDC a GitHub..."
+
+          TOKEN=$(curl -fsS \
+            -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=https%3A%2F%2Fgithub.com%2Fisabelmago" \
+            | jq -r '.value')
+
+          echo "Token recibido correctamente."
+          echo "Datos de identidad del workflow:"
+
+          OIDC_TOKEN="$TOKEN" python3 - <<'PY'
+          import os
+          import json
+          import base64
+
+          token = os.environ["OIDC_TOKEN"]
+          payload = token.split(".")[1]
+          payload += "=" * (-len(payload) % 4)
+
+          claims = json.loads(
+              base64.urlsafe_b64decode(payload)
+          )
+
+          for key in [
+              "iss",
+              "aud",
+              "sub",
+              "repository",
+              "ref",
+              "actor",
+              "workflow"
+          ]:
+              print(f"{key}: {claims.get(key, 'No disponible')}")
+          PY
