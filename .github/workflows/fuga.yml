@@ -1,9 +1,10 @@
 name: Fuga
 on:
-  pull_request:                # se lanza al abrir un PR o añadirle commits
-  workflow_dispatch:           # y a mano, desde la web
+  pull_request:
+  workflow_dispatch:
 jobs:
   leer:
     runs-on: ubuntu-latest
+    environment: produccion
     steps:
-      - run: echo "Workflow base, sin fuga"
+      - run: echo "Desplegando desde main"
