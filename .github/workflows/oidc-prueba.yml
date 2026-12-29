@@ -1,0 +1,15 @@
+name: Prueba OIDC
+
+on:
+  workflow_dispatch:
+
+jobs:
+  identidad:
+    runs-on: ubuntu-latest
+
+    permissions:
+      id-token: write
+
+    steps:
+      - name: Comprobar identidad OIDC
+        uses: github/actions-oidc-debugger@v1
